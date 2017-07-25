@@ -22,6 +22,7 @@ import static android.service.quickaccesswallet.Flags.launchWalletViaSysuiCallba
 import static com.android.internal.R.integer.config_defaultMinEmergencyGestureTapDurationMillis;
 
 import android.app.ActivityManager;
+import android.app.KeyguardManager;
 import android.app.ActivityOptions;
 import android.app.PendingIntent;
 import android.app.StatusBarManager;
@@ -850,6 +851,12 @@ public class GestureLauncherService extends SystemService {
     boolean handleCameraGesture(boolean useWakelock, int source) {
         Trace.traceBegin(Trace.TRACE_TAG_ACTIVITY_MANAGER, "GestureLauncher:handleCameraGesture");
         try {
+            if (mContext.getPackageManager().hasSystemFeature("com.losp.privacy")
+                    && Settings.Secure.getIntForUser(mContext.getContentResolver(),
+                            "losp_lockscreen_camera", 1, mUserId) == 0
+                    && mContext.getSystemService(KeyguardManager.class).isKeyguardLocked()) {
+                return false;
+            }
             boolean userSetupComplete = isUserSetupComplete();
             if (!userSetupComplete) {
                 if (DBG) {
