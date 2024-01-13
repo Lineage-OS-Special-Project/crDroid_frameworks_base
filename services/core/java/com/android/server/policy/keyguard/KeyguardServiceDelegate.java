@@ -207,7 +207,10 @@ public class KeyguardServiceDelegate {
         }
     }
 
+    private final Context mContext;
+
     public KeyguardServiceDelegate(@NonNull Context context, @NonNull StateCallback callback) {
+        mContext = context;
         mCallback = callback;
         mLockPatternUtils = new LockPatternUtils(context);
         mActivityManagerInternal = LocalServices.getService(ActivityManagerInternal.class);
@@ -217,6 +220,7 @@ public class KeyguardServiceDelegate {
     public void onShowingStateChanged(boolean showing) {
         mKeyguardReportedState.showing = showing;
         mCallback.onShowingChanged();
+        AutoReboot.onKeyguardShowingStateChanged(mContext, showing);
     }
 
     /**
