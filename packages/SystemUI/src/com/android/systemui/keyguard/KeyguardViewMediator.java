@@ -3320,6 +3320,11 @@ public class KeyguardViewMediator implements CoreStartable,
             mUpdateMonitor.setKeyguardGoingAway(false);
             mKeyguardViewControllerLazy.get().setKeyguardGoingAwayState(false);
             if (mShowKeyguardWakeLock != null)
+                if (mContext.getPackageManager().hasSystemFeature("com.losp.privacy")) {
+                    System.gc();
+                    System.runFinalization();
+                    System.gc();
+                }
                 mShowKeyguardWakeLock.release();
         }
         mKeyguardDisplayManager.show();

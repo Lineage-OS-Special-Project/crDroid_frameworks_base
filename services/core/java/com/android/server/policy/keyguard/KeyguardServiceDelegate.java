@@ -221,6 +221,11 @@ public class KeyguardServiceDelegate {
         mKeyguardReportedState.showing = showing;
         mCallback.onShowingChanged();
         AutoReboot.onKeyguardShowingStateChanged(mContext, showing);
+        if (showing && mContext.getPackageManager().hasSystemFeature("com.losp.privacy")) {
+            System.gc();
+            System.runFinalization();
+            System.gc();
+        }
     }
 
     /**
