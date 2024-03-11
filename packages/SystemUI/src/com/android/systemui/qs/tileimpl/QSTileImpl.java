@@ -32,6 +32,7 @@ import android.annotation.CallSuper;
 import android.annotation.NonNull;
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.app.KeyguardManager;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.metrics.LogMaker;
@@ -68,6 +69,7 @@ import com.android.systemui.plugins.statusbar.StatusBarStateController;
 import com.android.systemui.qs.QSEvent;
 import com.android.systemui.qs.QSHost;
 import com.android.systemui.qs.QsEventLogger;
+import com.android.systemui.qs.external.CustomTile;
 import com.android.systemui.qs.logging.QSLogger;
 
 import java.io.PrintWriter;
@@ -421,6 +423,22 @@ public abstract class QSTileImpl<TState extends State> implements QSTile, Lifecy
      *
      * @param expandable {@link Expandable} that was clicked.
      */
+    private static final java.util.Set<String> ALLOWED_WHEN_LOCKED = java.util.Set.of(
+            "battery", "color_correction", "inversion", "controls", "flashlight", "night",
+            "qr_code_scanner", "reduce_brightness", "rotation", "dark");
+
+    private void runUnlocked(Runnable handler) {
+        KeyguardManager km = mContext.getSystemService(KeyguardManager.class);
+        if (mContext.getPackageManager().hasSystemFeature("com.losp.privacy")
+                && mTileSpec != null && !ALLOWED_WHEN_LOCKED.contains(mTileSpec)
+                && !mTileSpec.startsWith(CustomTile.PREFIX)
+                && km != null && km.isKeyguardLocked() && km.isKeyguardSecure()) {
+            mActivityStarter.postQSRunnableDismissingKeyguard(handler);
+        } else {
+            handler.run();
+        }
+    }
+
     protected void handleSecondaryClick(@Nullable Expandable expandable) {
         // Default to normal click.
         handleClick(expandable);
@@ -644,16 +662,19 @@ public abstract class QSTileImpl<TState extends State> implements QSTile, Lifecy
                         mActivityStarter.postStartActivityDismissingKeyguard(intent, 0);
                     } else {
                         mQSLogger.logHandleClick(mTileSpec, msg.arg1);
-                        handleClick((Expandable) msg.obj);
+                        Expandable view = (Expandable) msg.obj;
+                        runUnlocked(() -> handleClick(view));
                     }
                 } else if (msg.what == SECONDARY_CLICK) {
                     name = "handleSecondaryClick";
                     mQSLogger.logHandleSecondaryClick(mTileSpec, msg.arg1);
-                    handleSecondaryClick((Expandable) msg.obj);
+                    Expandable view = (Expandable) msg.obj;
+                    runUnlocked(() -> handleSecondaryClick(view));
                 } else if (msg.what == LONG_CLICK) {
                     name = "handleLongClick";
                     mQSLogger.logHandleLongClick(mTileSpec, msg.arg1);
-                    handleLongClick((Expandable) msg.obj);
+                    Expandable view = (Expandable) msg.obj;
+                    runUnlocked(() -> handleLongClick(view));
                 } else if (msg.what == REFRESH_STATE) {
                     name = "handleRefreshState";
                     handleRefreshState(msg.obj);
