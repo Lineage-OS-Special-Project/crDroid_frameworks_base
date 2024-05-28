@@ -22,6 +22,7 @@ import android.app.IActivityTaskManager
 import android.app.admin.DevicePolicyManager
 import android.content.ContentResolver
 import android.content.Context
+import android.provider.Settings
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
@@ -100,6 +101,13 @@ constructor(
      * @param source The source of the camera launch, to be passed to the camera app via [Intent]
      */
     fun launchCamera(source: Int) {
+        if (context.packageManager.hasSystemFeature("com.losp.privacy") &&
+            Settings.Secure.getIntForUser(context.contentResolver, "losp_lockscreen_camera", 1,
+                selectedUserInteractor.getSelectedUserId()) == 0 &&
+            !keyguardStateController.isUnlocked()
+        ) {
+            return
+        }
         val intent: Intent = getStartCameraIntent()
         intent.putExtra(CameraIntents.EXTRA_LAUNCH_SOURCE, source)
         val wouldLaunchResolverActivity =
