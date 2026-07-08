@@ -356,4 +356,7 @@
 
     <!-- Default for Settings.Global.AIRPLANE_MODE_SYNC -->
     <bool name="def_airplane_mode_sync_enabled">true</bool>
+
+    <!-- Default Quick Settings panel style (0 = Card, 1 = Classic) -->
+    <integer name="def_qs_panel_style">1</integer>
 </resources>
