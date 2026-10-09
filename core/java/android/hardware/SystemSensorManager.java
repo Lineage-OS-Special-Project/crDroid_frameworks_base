@@ -73,7 +73,7 @@ import java.util.Set;
  */
 public class SystemSensorManager extends SensorManager {
     //TODO: disable extra logging before release
-    private static final boolean DEBUG_DYNAMIC_SENSOR = true;
+    private static final boolean DEBUG_DYNAMIC_SENSOR = Build.IS_ENG;
     private static final int MIN_DIRECT_CHANNEL_BUFFER_SIZE = 104;
     private static final int MAX_LISTENER_COUNT = 128;
     private static final int CAPPED_SAMPLING_PERIOD_US = 5000;
