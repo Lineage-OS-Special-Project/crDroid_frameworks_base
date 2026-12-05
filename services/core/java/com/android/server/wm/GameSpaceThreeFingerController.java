@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 crDroid Android Project
+ * Copyright (C) 2026 Lineage OS Special Project (LOSP)
  * SPDX-License-Identifier: Apache-2.0
  */
 package com.android.server.wm;
