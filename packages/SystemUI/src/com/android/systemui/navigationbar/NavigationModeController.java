@@ -17,6 +17,8 @@
 package com.android.systemui.navigationbar;
 
 import static android.content.Intent.ACTION_OVERLAY_CHANGED;
+import static android.view.WindowManagerPolicyConstants.NAV_BAR_MODE_2BUTTON_OVERLAY;
+import static android.view.WindowManagerPolicyConstants.NAV_BAR_MODE_3BUTTON_OVERLAY;
 import static android.view.WindowManagerPolicyConstants.NAV_BAR_MODE_GESTURAL_OVERLAY;
 
 import android.content.BroadcastReceiver;
@@ -24,6 +26,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.om.IOverlayManager;
+import android.content.om.OverlayInfo;
 import android.content.pm.PackageManager;
 import android.content.res.ApkAssets;
 import android.os.Build;
@@ -126,25 +129,29 @@ public class NavigationModeController implements Dumpable {
                 if (DEBUG) {
                     Log.d(TAG, "onOverlayChanged");
                 }
-                if (isUserSetupComplete()) {
-                    setDefaultGesturalNavigationOverlay();
-                }
+                maybeApplyDefaultGesturalNavigation();
                 updateCurrentInteractionMode(true /* notify */);
             }
         });
 
-        if (isUserSetupComplete()) {
-            setDefaultGesturalNavigationOverlay();
-        }
+        maybeApplyDefaultGesturalNavigation();
         updateCurrentInteractionMode(false /* notify */);
     }
 
-    private void setDefaultGesturalNavigationOverlay() {
+    private void maybeApplyDefaultGesturalNavigation() {
+        if (!isUserSetupComplete()) {
+            return;
+        }
+        final int userId = mUserTracker.getUserId();
         try {
-            mOverlayManager.setEnabledExclusive(
-                    NAV_BAR_MODE_GESTURAL_OVERLAY,
-                    true,
-                    mUserTracker.getUserId());
+            for (String overlay : new String[] {NAV_BAR_MODE_3BUTTON_OVERLAY,
+                    NAV_BAR_MODE_2BUTTON_OVERLAY, NAV_BAR_MODE_GESTURAL_OVERLAY}) {
+                final OverlayInfo info = mOverlayManager.getOverlayInfo(overlay, userId);
+                if (info != null && info.isEnabled()) {
+                    return;
+                }
+            }
+            mOverlayManager.setEnabledExclusive(NAV_BAR_MODE_GESTURAL_OVERLAY, true, userId);
         } catch (RemoteException | IllegalStateException | SecurityException e) {
             Log.w(TAG, "Failed to enable default gestural navigation overlay", e);
         }
