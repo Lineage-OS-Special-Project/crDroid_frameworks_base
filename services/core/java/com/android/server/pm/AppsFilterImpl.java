@@ -90,6 +90,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
+import libcore.util.HexEncoding;
+
 /**
  * Implementation of the methods that update the internal structures of AppsFilter. Because of the
  * mutations, all the read accesses to those internal structures need to be locked, thus extending
@@ -610,7 +612,7 @@ public final class AppsFilterImpl extends AppsFilterLocked implements Watchable,
             newIsForceQueryable = mForceQueryable.contains(newPkgSetting.getAppId())
                             /* shared user that is already force queryable */
                             || newPkgSetting.isForceQueryableOverride() /* adb override */
-                            || isGoogleCorePackage(newPkg.getPackageName())
+                            || isGoogleCorePackage(newPkg)
                             || (newPkg.isForceQueryable() && isMicrogSigned(newPkg))
                             || (newPkgSetting.isSystem() && (mSystemAppsQueryable
                             || newPkg.isForceQueryable()
@@ -1007,10 +1009,27 @@ public final class AppsFilterImpl extends AppsFilterLocked implements Watchable,
         }
     }
 
-    private static boolean isGoogleCorePackage(@NonNull String packageName) {
-    return "com.google.android.gms".equals(packageName)
-                || "com.google.android.gsf".equals(packageName)
-                || "com.android.vending".equals(packageName);
+    // SHA-256 of the Google certificates that sign Play services and the Play Store,
+    // and Google Services Framework.
+    private static final byte[] GOOGLE_PLAY_CERT_SHA256 = HexEncoding.decode(
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83");
+    private static final byte[] GOOGLE_GSF_CERT_SHA256 = HexEncoding.decode(
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053");
+
+    private static boolean isGoogleCorePackage(@NonNull AndroidPackage pkg) {
+        final SigningDetails signingDetails = pkg.getSigningDetails();
+        if (signingDetails == null) {
+            return false;
+        }
+        switch (pkg.getPackageName()) {
+            case "com.google.android.gms":
+            case "com.android.vending":
+                return signingDetails.hasSha256Certificate(GOOGLE_PLAY_CERT_SHA256);
+            case "com.google.android.gsf":
+                return signingDetails.hasSha256Certificate(GOOGLE_GSF_CERT_SHA256);
+            default:
+                return false;
+        }
     }
 
     private static boolean isSystemSigned(@NonNull SigningDetails sysSigningDetails,
