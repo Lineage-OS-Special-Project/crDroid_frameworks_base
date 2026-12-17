@@ -1555,6 +1555,8 @@ public class NetworkPolicyManagerService extends INetworkPolicyManager.Stub {
                 // global background data policy
                 // Clear the cache for the app
                 synchronized (mUidRulesFirstLock) {
+                    final boolean internetWasKnown = mInternetPermissionMap.indexOfKey(uid) >= 0;
+                    final boolean hadInternet = mInternetPermissionMap.get(uid);
                     mInternetPermissionMap.delete(uid);
                     final boolean wasRestrictedChain = isRestrictedChainEnabledUL();
                     recomputeSandboxRestrictedUidsUL();
@@ -1562,10 +1564,13 @@ public class NetworkPolicyManagerService extends INetworkPolicyManager.Stub {
                         dispatchUidsAllowedTransportsUL(
                                 new int[] { uid }, new long[] { 0L });
                     }
-                    if (!hasInternetPermissionUL(uid) && !isSystemApp(uid)) {
+                    final boolean hasInternet = hasInternetPermissionUL(uid);
+                    if (!hasInternet && !isSystemApp(uid)) {
                         Slog.i(TAG, "ACTION_PACKAGE_ADDED for uid=" + uid + ", no INTERNET");
                         addUidPolicy(uid, POLICY_REJECT_ALL);
-                    } else {
+                    } else if (hasInternet && internetWasKnown && !hadInternet) {
+                        // Only lift the block added above for an app that lacked INTERNET;
+                        // a user's own network restriction must survive app updates.
                         removeUidPolicy(uid, POLICY_REJECT_ALL);
                     }
                     if (wasRestrictedChain != isRestrictedChainEnabledUL()) {
