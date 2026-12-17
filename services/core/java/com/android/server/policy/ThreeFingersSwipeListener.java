@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2019 The PixelExperience Project
- * Copyright (C) 2024-2025 Lineage OS Special Project (LOSP)
+ * Copyright (C) 2024-2025 crDroid Android Project
+ * Copyright (C) 2026 Lineage OS Special Project (LOSP)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.

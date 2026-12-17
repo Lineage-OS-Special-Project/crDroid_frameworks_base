@@ -1,5 +1,6 @@
 /*
  *  Copyright (C) 2017 The OmniROM Project
+ *  Copyright (C) 2026 crDroid Android Project
  *  Copyright (C) 2026 Lineage OS Special Project (LOSP)
  *
  * This program is free software: you can redistribute it and/or modify
