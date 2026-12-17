@@ -1,4 +1,5 @@
 /*
+ * Copyright (C) 2026 crDroid Android Project
  * Copyright (C) 2026 Lineage OS Special Project (LOSP)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
