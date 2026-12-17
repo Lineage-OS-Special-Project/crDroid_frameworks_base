@@ -16138,6 +16138,14 @@ public final class Settings {
         public static final String STAY_ON_WHILE_PLUGGED_IN = "stay_on_while_plugged_in";
 
         /**
+         * Whether the screen stays at full brightness instead of dimming while
+         * {@link #STAY_ON_WHILE_PLUGGED_IN} keeps it on. 1 = do not dim, 0 = dim as usual.
+         * @hide
+         */
+        @Readable
+        public static final String STAY_ON_NO_DIM = "stay_on_no_dim";
+
+        /**
          * When the user has enable the option to have a "bug report" command
          * in the power menu.
          * @deprecated Use {@link android.provider.Settings.Secure#BUGREPORT_IN_POWER_MENU} instead
