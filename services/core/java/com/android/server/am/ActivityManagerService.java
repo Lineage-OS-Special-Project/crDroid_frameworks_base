@@ -21297,184 +21297,238 @@ public class ActivityManagerService extends IActivityManager.Stub
         return service != null ? service.getTrickyStorePatch() : null;
     }
 
+    /**
+     * The Sandbox controls can unlock, unhide and list protected apps, so only the system, root
+     * and apps signed with the platform key (Sandbox, AppLocker, SystemUI) may use them.
+     */
+    private void enforceSandboxCaller() {
+        final int callingUid = Binder.getCallingUid();
+        final int appId = UserHandle.getAppId(callingUid);
+        if (appId == Process.SYSTEM_UID || appId == Process.ROOT_UID) {
+            return;
+        }
+        if (appId != Process.SHELL_UID && getPackageManagerInternal()
+                .checkUidSignaturesForAllUsers(callingUid, Process.SYSTEM_UID)
+                == PackageManager.SIGNATURE_MATCH) {
+            return;
+        }
+        throw new SecurityException("uid " + callingUid + " may not use the Sandbox controls");
+    }
+
     @Override
     public boolean isSandboxAppLocked(String packageName, int userId) {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().isAppLocked(packageName, userId);
     }
 
     @Override
     public int getSandboxAppLockState(String packageName, int userId) {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().getAppLockState(packageName, userId);
     }
 
     @Override
     public boolean isSandboxPackageHidden(String packageName, int userId) {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().isPackageHidden(packageName, userId);
     }
 
     @Override
     public boolean isSandboxPackageHiddenFromLauncher(String packageName, int userId) {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().isPackageHiddenFromLauncher(packageName, userId);
     }
 
     @Override
     public void addSandboxLockedApp(String packageName, int userId) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().addLockedApp(packageName, userId);
     }
 
     @Override
     public void removeSandboxLockedApp(String packageName, int userId) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().removeLockedApp(packageName, userId);
     }
 
     @Override
     public void setSandboxPackageHidden(String packageName, boolean hidden, int userId) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().setPackageHidden(packageName, hidden, userId);
     }
 
     @Override
     public void setSandboxPackageHiddenFromLauncher(String packageName, boolean hidden, int userId) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().setPackageHiddenFromLauncher(packageName, hidden, userId);
     }
 
     @Override
     public List<String> getSandboxLockedPackages(int userId) {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().getLockedPackages(userId);
     }
 
     @Override
     public List<String> getSandboxHiddenPackages(int userId) {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().getHiddenPackages(userId);
     }
 
     @Override
     public List<String> getSandboxHiddenFromLauncherPackages(int userId) {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().getHiddenFromLauncherPackages(userId);
     }
 
     @Override
     public List<String> getSandboxLockablePackages(int userId) {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().getLockablePackages(userId);
     }
 
     @Override
     public boolean isSandboxPackageLockable(String packageName, int userId) {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().isPackageLockable(packageName, userId);
     }
 
     @Override
     public void unlockSandboxApp(String packageName, int userId) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().unlockApp(packageName, userId);
     }
 
     @Override
     public void promptSandboxUnlock(String packageName, int userId) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().promptUnlock(packageName, userId);
     }
 
     @Override
     public void registerSandboxAppLockStateListener(IAppLockStateListener listener) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().registerAppLockStateListener(listener);
     }
 
     @Override
     public void unregisterSandboxAppLockStateListener(IAppLockStateListener listener) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().unregisterAppLockStateListener(listener);
     }
 
     @Override
     public void registerSandboxAppSessionListener(IAppSessionListener listener) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().registerAppSessionListener(listener);
     }
 
     @Override
     public void unregisterSandboxAppSessionListener(IAppSessionListener listener) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().unregisterAppSessionListener(listener);
     }
 
     @Override
     public void registerSandboxHiddenNotificationListener(IHiddenNotificationListener listener) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().registerHiddenNotificationListener(listener);
     }
 
     @Override
     public void unregisterSandboxHiddenNotificationListener(IHiddenNotificationListener listener) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().unregisterHiddenNotificationListener(listener);
     }
 
     @Override
     public List<HiddenNotificationInfo> getSandboxHiddenNotifications() {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().getHiddenNotifications();
     }
 
     @Override
     public void onSandboxHiddenNotificationPosted(HiddenNotificationInfo info) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().onHiddenNotificationPosted(info);
     }
 
     @Override
     public void onSandboxHiddenNotificationRemoved(String key) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().onHiddenNotificationRemoved(key);
     }
 
     @Override
     public boolean isSandboxPackageSandboxed(String packageName, int userId) {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().isPackageSandboxed(packageName, userId);
     }
 
     @Override
     public void addSandboxPackage(String packageName, int userId) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().addSandboxedPackage(packageName, userId);
     }
 
     @Override
     public void removeSandboxPackage(String packageName, int userId) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().removeSandboxedPackage(packageName, userId);
     }
 
     @Override
     public List<String> getSandboxPackages(int userId) {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().getSandboxedPackages(userId);
     }
 
     @Override
     public void setSandboxRestrictedGids(String packageName, int[] gids, int userId) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().setRestrictedGids(packageName, gids, userId);
     }
 
     @Override
     public int[] getSandboxRestrictedGids(String packageName, int userId) {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().getRestrictedGids(packageName, userId);
     }
  
     @Override
     public boolean isSandboxDataIsolationEnabled(String packageName, int userId) {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().isSandboxDataIsolationEnabled(packageName, userId);
     }
  
     @Override
     public void setSandboxDataIsolationEnabled(String packageName, boolean enabled, int userId) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().setSandboxDataIsolationEnabled(packageName, enabled, userId);
     }
  
     @Override
     public boolean isSandboxSpoofSettingEnabled(String packageName, String settingKey, int userId) {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().isSpoofSettingEnabled(packageName, settingKey, userId);
     }
  
     @Override
     public void setSandboxSpoofSettingEnabled(String packageName, String settingKey,
             boolean enabled, int userId) {
+        enforceSandboxCaller();
         AxSandboxService.getInstance().setSpoofSettingEnabled(packageName, settingKey, enabled, userId);
     }
  
     @Override
     public List<String> getSandboxEnabledSpoofSettings(String packageName, int userId) {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().getEnabledSpoofSettings(packageName, userId);
     }
 
     @Override
     public String getSandboxSpoofedSetting(String callingPackage, String settingName, int userId) {
+        enforceSandboxCaller();
         return AxSandboxService.getInstance().getSpoofedSetting(callingPackage, settingName, userId);
     }
 

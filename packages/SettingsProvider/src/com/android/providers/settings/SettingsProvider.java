@@ -657,7 +657,14 @@ public class SettingsProvider extends ContentProvider {
             AxSandboxManager sandboxManager =
                     getContext().getSystemService(AxSandboxManager.class);
             if (sandboxManager != null) {
-                settings = sandboxManager.getSpoofedSetting(callingPackage, name, UserHandle.getCallingUserId());
+                final int userId = UserHandle.getCallingUserId();
+                // Ask as the system: the Sandbox controls reject the calling app itself.
+                final long identity = Binder.clearCallingIdentity();
+                try {
+                    settings = sandboxManager.getSpoofedSetting(callingPackage, name, userId);
+                } finally {
+                    Binder.restoreCallingIdentity(identity);
+                }
             }
         } catch (Exception e) {}
 
