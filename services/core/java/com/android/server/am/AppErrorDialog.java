@@ -133,7 +133,8 @@ final class AppErrorDialog extends BaseErrorDialog implements View.OnClickListen
         report.setOnClickListener(this);
         report.setVisibility(hasReceiver ? View.VISIBLE : View.GONE);
         final TextView copy = findViewById(com.android.internal.R.id.aerr_copy);
-        copy.setOnClickListener(this);
+        // copy.setOnClickListener(this);
+        copy.setVisibility(View.GONE);
         final TextView close = findViewById(com.android.internal.R.id.aerr_close);
         close.setOnClickListener(this);
         final TextView appInfo = findViewById(com.android.internal.R.id.aerr_app_info);
@@ -199,7 +200,7 @@ final class AppErrorDialog extends BaseErrorDialog implements View.OnClickListen
                 mHandler.obtainMessage(FORCE_QUIT_AND_REPORT).sendToTarget();
                 break;
             case com.android.internal.R.id.aerr_copy:
-                postToPastyAndCopyURL();
+                // postToPastyAndCopyURL();
                 mHandler.obtainMessage(FORCE_QUIT).sendToTarget();
                 break;
             case com.android.internal.R.id.aerr_close:
