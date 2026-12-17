@@ -240,53 +240,53 @@ public class AdbService extends IAdbManager.Stub {
      * SystemServer}.
      */
     public void systemReady() {
-    Slog.d(TAG, "systemReady");
+        Slog.d(TAG, "systemReady");
 
-    // Determine the actual USB ADB state.
-    mIsAdbUsbEnabled =
-            containsFunction(
-                    SystemProperties.get(USB_PERSISTENT_CONFIG_PROPERTY, ""),
-                    UsbManager.USB_FUNCTION_ADB);
+        // Determine the actual USB ADB state.
+        mIsAdbUsbEnabled =
+                containsFunction(
+                        SystemProperties.get(USB_PERSISTENT_CONFIG_PROPERTY, ""),
+                        UsbManager.USB_FUNCTION_ADB);
 
-    mIsAdbWifiEnabled =
-            "1".equals(SystemProperties.get(WIFI_PERSISTENT_CONFIG_PROPERTY, "0"));
+        mIsAdbWifiEnabled =
+                "1".equals(SystemProperties.get(WIFI_PERSISTENT_CONFIG_PROPERTY, "0"));
 
-    // Automatically enable USB debugging on debuggable LOSP builds while
-    // preserving the existing persistent and Test Harness behaviours.
-    final boolean shouldEnableAdbUsb =
+        // Automatically enable USB debugging on debuggable LOSP builds while
+        // preserving the existing persistent and Test Harness behaviours.
+        final boolean shouldEnableAdbUsb =
                 Build.IS_DEBUGGABLE
-                            || mIsAdbUsbEnabled
-                            || SystemProperties.getBoolean(
-                                        TestHarnessModeService.TEST_HARNESS_MODE_PROPERTY, false);
+                        || mIsAdbUsbEnabled
+                        || SystemProperties.getBoolean(
+                                TestHarnessModeService.TEST_HARNESS_MODE_PROPERTY, false);
 
-    // Make sure the ADB_ENABLED setting value matches the desired state.
-    try {
-        Settings.Global.putInt(
-                mContentResolver,
-                Settings.Global.ADB_ENABLED,
-                shouldEnableAdbUsb ? 1 : 0);
-        Settings.Global.putInt(
-                mContentResolver,
-                Settings.Global.ADB_WIFI_ENABLED,
-                mIsAdbWifiEnabled ? 1 : 0);
-    } catch (SecurityException e) {
-        // If UserManager.DISALLOW_DEBUGGING_FEATURES is on, this setting can't be changed.
-        Slog.d(TAG, "ADB_ENABLED is restricted.");
+        // Make sure the ADB_ENABLED setting value matches the desired state.
+        try {
+            Settings.Global.putInt(
+                    mContentResolver,
+                    Settings.Global.ADB_ENABLED,
+                    shouldEnableAdbUsb ? 1 : 0);
+            Settings.Global.putInt(
+                    mContentResolver,
+                    Settings.Global.ADB_WIFI_ENABLED,
+                    mIsAdbWifiEnabled ? 1 : 0);
+        } catch (SecurityException e) {
+            // If UserManager.DISALLOW_DEBUGGING_FEATURES is on, this setting can't be changed.
+            Slog.d(TAG, "ADB_ENABLED is restricted.");
+        }
+
+        // Explicitly request USB ADB in case the setting was already enabled
+        // and therefore did not generate a ContentObserver state transition.
+        setAdbEnabled(shouldEnableAdbUsb, AdbTransportType.USB);
     }
 
-    // Explicitly request USB ADB in case the setting was already enabled
-    // and therefore did not generate a ContentObserver state transition.
-    setAdbEnabled(shouldEnableAdbUsb, AdbTransportType.USB);
-}
-
-/**
- * Called in response to {@code SystemService.PHASE_BOOT_COMPLETED} from {@code SystemServer}.
- */
-public void bootCompleted() {
-    Slog.d(TAG, "boot completed");
-    mDebuggingManager.setAdbEnabled(mIsAdbUsbEnabled, AdbTransportType.USB);
-    mDebuggingManager.setAdbEnabled(mIsAdbWifiEnabled, AdbTransportType.WIFI);
-}
+    /**
+     * Called in response to {@code SystemService.PHASE_BOOT_COMPLETED} from {@code SystemServer}.
+     */
+    public void bootCompleted() {
+        Slog.d(TAG, "boot completed");
+        mDebuggingManager.setAdbEnabled(mIsAdbUsbEnabled, AdbTransportType.USB);
+        mDebuggingManager.setAdbEnabled(mIsAdbWifiEnabled, AdbTransportType.WIFI);
+    }
 
     @Override
     public void allowDebugging(boolean alwaysAllow, @NonNull String publicKey) {
