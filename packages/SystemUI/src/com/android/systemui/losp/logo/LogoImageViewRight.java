@@ -1,5 +1,6 @@
 /*
- * Copyright (C) 2018-2025 Lineage OS Special Project (LOSP)
+ * Copyright (C) 2018-2025 crDroid Android Project
+ * Copyright (C) 2026 Lineage OS Special Project (LOSP)
  * Copyright (C) 2018-2019 AICP
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
