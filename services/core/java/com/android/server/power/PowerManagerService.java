@@ -651,6 +651,9 @@ public final class PowerManagerService extends SystemService
     // A bitfield of battery conditions under which to make the screen stay on.
     private int mStayOnWhilePluggedInSetting;
 
+    // True if the screen should stay bright instead of dimming while mStayOn is true.
+    private boolean mStayOnNoDimSetting;
+
     // True if the device should stay on.
     private boolean mStayOn;
 
@@ -1642,6 +1645,9 @@ public final class PowerManagerService extends SystemService
         resolver.registerContentObserver(Settings.Global.getUriFor(
                 Settings.Global.STAY_ON_WHILE_PLUGGED_IN),
                 false, mSettingsObserver, UserHandle.USER_ALL);
+        resolver.registerContentObserver(Settings.Global.getUriFor(
+                Settings.Global.STAY_ON_NO_DIM),
+                false, mSettingsObserver, UserHandle.USER_ALL);
         resolver.registerContentObserver(Settings.System.getUriFor(
                 Settings.System.SCREEN_BRIGHTNESS_MODE),
                 false, mSettingsObserver, UserHandle.USER_ALL);
@@ -1804,6 +1810,8 @@ public final class PowerManagerService extends SystemService
         mScreenTimeoutConstants.updateSettingsLocked(mContext);
         mStayOnWhilePluggedInSetting = Settings.Global.getInt(resolver,
                 Settings.Global.STAY_ON_WHILE_PLUGGED_IN, BatteryManager.BATTERY_PLUGGED_AC);
+        mStayOnNoDimSetting = Settings.Global.getInt(resolver,
+                Settings.Global.STAY_ON_NO_DIM, 0) != 0;
         mTheaterModeEnabled = Settings.Global.getInt(mContext.getContentResolver(),
                 Settings.Global.THEATER_MODE_ON, 0) == 1;
         mWakeUpWhenPluggedOrUnpluggedSetting = LineageSettings.Global.getInt(resolver,
@@ -3394,7 +3402,7 @@ public final class PowerManagerService extends SystemService
     private void updateUserActivitySummaryLocked(long now, int dirty) {
         // Update the status of the user activity timeout timer.
         if ((dirty & (DIRTY_DISPLAY_GROUP_WAKEFULNESS | DIRTY_WAKE_LOCKS | DIRTY_USER_ACTIVITY
-                | DIRTY_WAKEFULNESS | DIRTY_SETTINGS | DIRTY_ATTENTIVE)) == 0) {
+                | DIRTY_WAKEFULNESS | DIRTY_SETTINGS | DIRTY_ATTENTIVE | DIRTY_STAY_ON)) == 0) {
             return;
         }
         mHandler.removeMessages(MSG_USER_ACTIVITY_TIMEOUT);
@@ -3560,6 +3568,12 @@ public final class PowerManagerService extends SystemService
                         }
                     }
                     groupUserActivitySummary = USER_ACTIVITY_SCREEN_DREAM;
+                    groupNextTimeout = -1;
+                }
+
+                if (mStayOn && mStayOnNoDimSetting && wakefulness == WAKEFULNESS_AWAKE
+                        && powerGroup.getGroupId() == Display.DEFAULT_DISPLAY_GROUP) {
+                    groupUserActivitySummary = USER_ACTIVITY_SCREEN_BRIGHT;
                     groupNextTimeout = -1;
                 }
 
@@ -5536,6 +5550,7 @@ public final class PowerManagerService extends SystemService
             pw.println("  mBrightWhenDozingConfig=" + mBrightWhenDozingConfig);
             pw.println("  mAttentiveWarningDurationConfig=" + mAttentiveWarningDurationConfig);
             pw.println("  mStayOnWhilePluggedInSetting=" + mStayOnWhilePluggedInSetting);
+            pw.println("  mStayOnNoDimSetting=" + mStayOnNoDimSetting);
             pw.println("  mButtonTimeout=" + mButtonTimeout);
             pw.println("  mButtonBrightness=" + mButtonBrightness);
             pw.println("  mButtonBrightnessOverrideFromWindowManager="
