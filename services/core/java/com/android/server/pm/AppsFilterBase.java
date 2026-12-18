@@ -380,7 +380,7 @@ public abstract class AppsFilterBase implements AppsFilterSnapshot {
             "co.aospa.",
             "com.android.axion.",
             "com.axion.",
-            "com.crdroid.",
+            "com.losp.",
             "com.libremobileos."
     };
 
