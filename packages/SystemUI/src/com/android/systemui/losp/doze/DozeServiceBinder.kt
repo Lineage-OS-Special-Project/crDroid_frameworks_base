@@ -1,9 +1,9 @@
 /*
- * SPDX-FileCopyrightText: crDroid Android Project
+ * SPDX-FileCopyrightText: Lineage OS Special Project (LOSP)
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package com.android.systemui.crdroid.doze
+package com.android.systemui.losp.doze
 
 import android.content.ComponentName
 import android.content.Context
@@ -25,9 +25,9 @@ import java.util.concurrent.Executor
 import javax.inject.Inject
 
 /**
- * Keeps the crDroid doze sensor service (tilt, pick-up, hand wave and pocket gestures) alive.
+ * Keeps the LOSP doze sensor service (tilt, pick-up, hand wave and pocket gestures) alive.
  *
- * The service lives in crDroidSettings, inside the Settings process. On its own it is a plain
+ * The service lives in LospModCenter, inside the Settings process. On its own it is a plain
  * started service, so the Settings process falls into the cached state once its UI is gone and
  * the cached app freezer suspends it: sensor events then go unhandled. Binding to it from
  * SystemUI, a persistent process, keeps the Settings process out of the cached state.
@@ -155,7 +155,7 @@ constructor(
         boundUser = UserHandle.USER_NULL
     }
 
-    /** Mirrors Utils.enableService() in crDroidSettings. */
+    /** Mirrors Utils.enableService() in LospModCenter. */
     private fun isServiceNeeded(user: Int): Boolean {
         val res = context.resources
         val alwaysOn =
@@ -178,7 +178,7 @@ constructor(
     private fun getInt(key: String, def: Boolean, user: Int): Boolean =
         Settings.Secure.getIntForUser(context.contentResolver, key, if (def) 1 else 0, user) != 0
 
-    /** Mirrors the sensor availability checks in crDroidSettings' doze Utils. */
+    /** Mirrors the sensor availability checks in LospModCenter' doze Utils. */
     private fun hasDozeSensors(): Boolean {
         val res = context.resources
         return res.getBoolean(com.android.internal.R.bool.config_dozePulseTilt) ||
@@ -194,7 +194,7 @@ constructor(
         private val DOZE_SERVICE =
             ComponentName(
                 "com.android.settings",
-                "com.crdroid.settings.fragments.ui.doze.DozeService",
+                "com.losp.settings.fragments.ui.doze.DozeService",
             )
 
         private val OBSERVED_KEYS =

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2018-2025 crDroid Android Project
+ * Copyright (C) 2018-2025 Lineage OS Special Project (LOSP)
  * Copyright (C) 2018-2019 AICP
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-package com.android.systemui.crdroid.logo;
+package com.android.systemui.losp.logo;
 
 import android.annotation.NonNull;
 import android.content.ContentResolver;
@@ -44,7 +44,7 @@ import java.util.ArrayList;
 public abstract class LogoImage extends ImageView implements DarkReceiver {
 
     private static final int[] LOGO_RES_IDS = {
-            R.drawable.ic_crdroid_logo,
+            R.drawable.ic_losp_logo,
             R.drawable.ic_android_logo,
             R.drawable.ic_adidas,
             R.drawable.ic_alien,

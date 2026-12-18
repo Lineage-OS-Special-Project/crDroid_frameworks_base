@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 crDroid Android Project
+ * Copyright (C) 2026 Lineage OS Special Project (LOSP)
  * SPDX-License-Identifier: Apache-2.0
  */
 package com.android.server.wm;
@@ -33,10 +33,10 @@ final class GameSpaceThreeFingerController {
     private static final String TAG = "GameSpaceThreeFinger";
     // Protocol constants must match ThreeFingerState in GameSpace.
     private static final String ACTION_CHANGED =
-            "com.crdroid.gamespace.action.THREE_FINGER_STATE_CHANGED";
+            "com.losp.gamespace.action.THREE_FINGER_STATE_CHANGED";
     private static final ComponentName COMPONENT = new ComponentName(
-            "com.crdroid.gamespace",
-            "com.crdroid.gamespace.gamebar.ThreeFingerStateService");
+            "com.losp.gamespace",
+            "com.losp.gamespace.gamebar.ThreeFingerStateService");
     private static final int MSG_QUERY = 1;
     private static final int MSG_STATE = 2;
     private static final String KEY_SUPPRESSED = "suppressed";
