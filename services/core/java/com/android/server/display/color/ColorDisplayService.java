@@ -21,8 +21,11 @@ import static android.hardware.display.ColorDisplayManager.AUTO_MODE_DISABLED;
 import static android.hardware.display.ColorDisplayManager.AUTO_MODE_TWILIGHT;
 import static android.hardware.display.ColorDisplayManager.COLOR_MODE_AUTOMATIC;
 import static android.hardware.display.ColorDisplayManager.COLOR_MODE_BOOSTED;
+import static android.hardware.display.ColorDisplayManager.COLOR_MODE_DESATURATED;
 import static android.hardware.display.ColorDisplayManager.COLOR_MODE_NATURAL;
 import static android.hardware.display.ColorDisplayManager.COLOR_MODE_SATURATED;
+import static android.hardware.display.ColorDisplayManager.DESATURATED_CONTRAST_DEFAULT;
+import static android.hardware.display.ColorDisplayManager.DESATURATED_SATURATION_DEFAULT;
 import static android.hardware.display.ColorDisplayManager.VENDOR_COLOR_MODE_RANGE_MAX;
 import static android.hardware.display.ColorDisplayManager.VENDOR_COLOR_MODE_RANGE_MIN;
 import static android.os.UserHandle.USER_SYSTEM;
@@ -465,6 +468,14 @@ public final class ColorDisplayService extends SystemService {
                             case System.DISPLAY_COLOR_MODE:
                                 onDisplayColorModeChanged(getColorModeInternal());
                                 break;
+                            case System.DISPLAY_DESATURATED_SATURATION:
+                            case System.DISPLAY_DESATURATED_CONTRAST:
+                                if (getColorModeInternal() == COLOR_MODE_DESATURATED) {
+                                    getLocalService(DisplayTransformManager.class)
+                                            .setDesaturatedLevels(getDesaturatedSaturation(),
+                                                    getDesaturatedContrast(), true /* apply */);
+                                }
+                                break;
                             case Secure.ACCESSIBILITY_DISPLAY_INVERSION_ENABLED:
                                 onAccessibilityInversionChanged();
                                 onAccessibilityActivated();
@@ -519,6 +530,10 @@ public final class ColorDisplayService extends SystemService {
         cr.registerContentObserver(Secure.getUriFor(Secure.NIGHT_DISPLAY_CUSTOM_END_TIME),
                 false /* notifyForDescendants */, mContentObserver, mCurrentUser);
         cr.registerContentObserver(System.getUriFor(System.DISPLAY_COLOR_MODE),
+                false /* notifyForDescendants */, mContentObserver, mCurrentUser);
+        cr.registerContentObserver(System.getUriFor(System.DISPLAY_DESATURATED_SATURATION),
+                false /* notifyForDescendants */, mContentObserver, mCurrentUser);
+        cr.registerContentObserver(System.getUriFor(System.DISPLAY_DESATURATED_CONTRAST),
                 false /* notifyForDescendants */, mContentObserver, mCurrentUser);
         cr.registerContentObserver(Secure.getUriFor(Secure.DISPLAY_WHITE_BALANCE_ENABLED),
                 false /* notifyForDescendants */, mContentObserver, mCurrentUser);
@@ -751,9 +766,14 @@ public final class ColorDisplayService extends SystemService {
         // updateDisplayWhiteBalanceStatus(), this is because the latter calls
         // DisplayTransformManager.needsLinearColorMatrix(), therefore it is dependent
         // on the state of DisplayTransformManager.
+        if (mode == COLOR_MODE_DESATURATED) {
+            dtm.setDesaturatedLevels(getDesaturatedSaturation(), getDesaturatedContrast(),
+                    false /* apply */);
+        }
         dtm.setColorMode(mode, mNightDisplayTintController.getMatrix(),
                 mReduceBrightColorsTintController.getMatrix(),
-                getCompositionColorSpace(mode));
+                getCompositionColorSpace(mode == COLOR_MODE_DESATURATED
+                        ? COLOR_MODE_NATURAL : mode));
 
         if (mDisplayWhiteBalanceTintController.isAvailable(getContext())) {
             updateDisplayWhiteBalanceStatus();
@@ -1279,8 +1299,13 @@ public final class ColorDisplayService extends SystemService {
     private @ColorMode int getCurrentColorModeFromSystemProperties() {
         final int displayColorSetting = SystemProperties.getInt("persist.sys.sf.native_mode", 0);
         if (displayColorSetting == 0) {
-            return "1.0".equals(SystemProperties.get("persist.sys.sf.color_saturation"))
-                    ? COLOR_MODE_NATURAL : COLOR_MODE_BOOSTED;
+            final String saturation = SystemProperties.get("persist.sys.sf.color_saturation");
+            if ("1.0".equals(saturation)) {
+                return COLOR_MODE_NATURAL;
+            }
+            return isBelowNaturalSaturation(saturation)
+                    && isColorModeAvailable(COLOR_MODE_DESATURATED)
+                    ? COLOR_MODE_DESATURATED : COLOR_MODE_BOOSTED;
         } else if (displayColorSetting == 1) {
             return COLOR_MODE_SATURATED;
         } else if (displayColorSetting == 2) {
@@ -1293,9 +1318,28 @@ public final class ColorDisplayService extends SystemService {
         }
     }
 
+    private int getDesaturatedSaturation() {
+        return System.getIntForUser(getContext().getContentResolver(),
+                System.DISPLAY_DESATURATED_SATURATION, DESATURATED_SATURATION_DEFAULT,
+                mCurrentUser);
+    }
+
+    private int getDesaturatedContrast() {
+        return System.getIntForUser(getContext().getContentResolver(),
+                System.DISPLAY_DESATURATED_CONTRAST, DESATURATED_CONTRAST_DEFAULT, mCurrentUser);
+    }
+
+    private static boolean isBelowNaturalSaturation(String saturation) {
+        try {
+            return Float.parseFloat(saturation) < 1.0f;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
     private boolean isColorModeAvailable(@ColorMode int colorMode) {
-        final int[] availableColorModes = getContext().getResources().getIntArray(
-                R.array.config_availableColorModes);
+        final int[] availableColorModes = ColorDisplayManager.getAvailableColorModes(
+                getContext().getResources());
         if (availableColorModes != null) {
             for (int mode : availableColorModes) {
                 if (mode == colorMode) {

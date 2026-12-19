@@ -26,6 +26,7 @@ import android.annotation.SystemService;
 import android.annotation.TestApi;
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.res.Resources;
 import android.metrics.LogMaker;
 import android.os.IBinder;
 import android.os.RemoteException;
@@ -36,6 +37,7 @@ import android.provider.Settings.Secure;
 import com.android.internal.R;
 import com.android.internal.logging.MetricsLogger;
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
+import com.android.internal.util.ArrayUtils;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -131,7 +133,8 @@ public final class ColorDisplayManager {
      * @hide
      */
     @Retention(RetentionPolicy.SOURCE)
-    @IntDef({COLOR_MODE_NATURAL, COLOR_MODE_BOOSTED, COLOR_MODE_SATURATED, COLOR_MODE_AUTOMATIC})
+    @IntDef({COLOR_MODE_NATURAL, COLOR_MODE_BOOSTED, COLOR_MODE_SATURATED, COLOR_MODE_AUTOMATIC,
+            COLOR_MODE_DESATURATED})
     public @interface ColorMode {}
 
     /**
@@ -162,6 +165,28 @@ public final class ColorDisplayManager {
      * @see #setColorMode(int)
      */
     public static final int COLOR_MODE_AUTOMATIC = 3;
+
+    /**
+     * Color mode with natural colors at a saturation below natural and an optional contrast
+     * boost, both chosen by the user.
+     *
+     * @hide
+     * @see #setColorMode(int)
+     */
+    public static final int COLOR_MODE_DESATURATED = 64; // 0x40
+
+    /** @hide */
+    public static final int DESATURATED_SATURATION_MIN = 0;
+    /** @hide */
+    public static final int DESATURATED_SATURATION_MAX = 90;
+    /** @hide */
+    public static final int DESATURATED_SATURATION_DEFAULT = 50;
+    /** @hide */
+    public static final int DESATURATED_CONTRAST_MIN = 0;
+    /** @hide */
+    public static final int DESATURATED_CONTRAST_MAX = 100;
+    /** @hide */
+    public static final int DESATURATED_CONTRAST_DEFAULT = 0;
 
     /**
      * Display color mode range reserved for vendor customizations by the RenderIntent definition in
@@ -570,6 +595,22 @@ public final class ColorDisplayManager {
      */
     public static boolean isColorTransformAccelerated(Context context) {
         return context.getResources().getBoolean(R.bool.config_setColorTransformAccelerated);
+    }
+
+    /**
+     * Returns the color modes offered on this device: config_availableColorModes, plus
+     * {@link #COLOR_MODE_DESATURATED} when {@link #COLOR_MODE_NATURAL} is offered and
+     * config_supportDesaturatedColorMode is set.
+     *
+     * @hide
+     */
+    public static int[] getAvailableColorModes(Resources res) {
+        final int[] modes = res.getIntArray(R.array.config_availableColorModes);
+        if (!res.getBoolean(R.bool.config_supportDesaturatedColorMode)
+                || !ArrayUtils.contains(modes, COLOR_MODE_NATURAL)) {
+            return modes;
+        }
+        return ArrayUtils.appendInt(modes, COLOR_MODE_DESATURATED);
     }
 
     /**

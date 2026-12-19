@@ -5507,6 +5507,21 @@ public final class Settings {
                 "display_color_mode_vendor_hint";
 
         /**
+         * Saturation of the Desaturated color mode, in percent of natural (0-90).
+         * @hide
+         */
+        @Readable
+        public static final String DISPLAY_DESATURATED_SATURATION =
+                "display_desaturated_saturation";
+
+        /**
+         * Contrast boost of the Desaturated color mode, in percent (0-100).
+         * @hide
+         */
+        @Readable
+        public static final String DISPLAY_DESATURATED_CONTRAST = "display_desaturated_contrast";
+
+        /**
          * The user selected min refresh rate in frames per second. If infinite, the user wants
          * the highest possible refresh rate.
          *
@@ -7934,6 +7949,8 @@ public final class Settings {
             PRIVATE_SETTINGS.add(SHOW_BATTERY_PERCENT);
             PRIVATE_SETTINGS.add(DISPLAY_COLOR_MODE);
             PRIVATE_SETTINGS.add(DISPLAY_COLOR_MODE_VENDOR_HINT);
+            PRIVATE_SETTINGS.add(DISPLAY_DESATURATED_SATURATION);
+            PRIVATE_SETTINGS.add(DISPLAY_DESATURATED_CONTRAST);
             PRIVATE_SETTINGS.add(LOCALE_PREFERENCES);
             PRIVATE_SETTINGS.add(TOUCHPAD_POINTER_SPEED);
             PRIVATE_SETTINGS.add(TOUCHPAD_NATURAL_SCROLLING);
