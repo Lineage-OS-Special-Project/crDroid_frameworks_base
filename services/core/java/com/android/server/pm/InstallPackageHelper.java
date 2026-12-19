@@ -143,6 +143,7 @@ import android.os.Process;
 import android.os.RemoteException;
 import android.os.SELinux;
 import android.os.SystemClock;
+import android.os.SystemProperties;
 import android.os.Trace;
 import android.os.UserHandle;
 import android.os.UserManager;
@@ -207,6 +208,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -1603,6 +1605,22 @@ final class InstallPackageHelper {
         return newProp != null && newProp.getBoolean();
     }
 
+    private static final String OEM_AUTOINSTALL_CONFIG_PREFIX = "android.autoinstalls.config.";
+
+    /**
+     * Play Auto Installs ships each phone maker's app list as a config package named
+     * {@code android.autoinstalls.config.<maker>.<device>}. Refuse it when the build asks to,
+     * except Google's own list.
+     */
+    private static boolean isBlockedOemAutoInstallConfig(String pkgName) {
+        if (pkgName == null || !pkgName.startsWith(OEM_AUTOINSTALL_CONFIG_PREFIX)
+                || !SystemProperties.getBoolean("ro.losp.block_oem_autoinstalls", false)) {
+            return false;
+        }
+        return !pkgName.substring(OEM_AUTOINSTALL_CONFIG_PREFIX.length())
+                .toLowerCase(Locale.ROOT).startsWith("google");
+    }
+
     private void preparePackage(InstallRequest request) throws PrepareFailure {
         final int[] allUsers =  mPm.mUserManager.getUserIds();
         final int installFlags = request.getInstallFlags();
@@ -1737,6 +1755,11 @@ final class InstallPackageHelper {
                 throw new PrepareFailure(INSTALL_FAILED_TEST_ONLY,
                         "Failed to install test-only apk. Did you forget to add -t?");
             }
+        }
+        if (isBlockedOemAutoInstallConfig(pkgName)) {
+            Slog.i(TAG, "Blocked manufacturer auto-install config " + pkgName);
+            throw new PrepareFailure(PackageManager.INSTALL_FAILED_ABORTED,
+                    "Manufacturer auto-installs are blocked on this build");
         }
 
         // either use what we've been given or parse directly from the APK
