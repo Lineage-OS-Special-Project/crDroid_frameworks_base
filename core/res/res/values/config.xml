@@ -1103,6 +1103,10 @@
         -->
     </integer-array>
 
+    <!-- Offer ColorDisplayManager.COLOR_MODE_DESATURATED (natural colors at a saturation below
+         natural, with an optional contrast boost) on devices that offer COLOR_MODE_NATURAL. -->
+    <bool name="config_supportDesaturatedColorMode">true</bool>
+
     <!-- Mapping for default ColorDisplayManager.COLOR_MODE_xxx to other color modes, if
          if applicable. By default, all map to the same value. -->
     <integer-array name="config_mappedColorModes">

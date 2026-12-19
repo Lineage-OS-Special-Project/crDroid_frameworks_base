@@ -25,6 +25,7 @@ import android.os.Parcel;
 import android.os.RemoteException;
 import android.os.ServiceManager;
 import android.os.SystemProperties;
+import android.util.MathUtils;
 import android.util.Slog;
 import android.util.SparseArray;
 import android.view.Display;
@@ -55,6 +56,10 @@ public class DisplayTransformManager {
      * Color transform level used to adjust the color saturation of the display.
      */
     public static final int LEVEL_COLOR_MATRIX_SATURATION = 150;
+    /**
+     * Color transform level used by the Desaturated color mode to boost contrast.
+     */
+    public static final int LEVEL_COLOR_MATRIX_DESATURATED_CONTRAST = 175;
     /**
      * Color transform level used by A11y services to make the display monochromatic.
      */
@@ -89,6 +94,15 @@ public class DisplayTransformManager {
 
     private static final float COLOR_SATURATION_NATURAL = 1.0f;
     private static final float COLOR_SATURATION_BOOSTED = 1.1f;
+
+    /**
+     * Linear middle gray, the level that the Desaturated contrast boost leaves unchanged.
+     */
+    private static final float DESATURATED_CONTRAST_PIVOT = 0.18f;
+
+    private float mDesaturatedSaturation =
+            ColorDisplayManager.DESATURATED_SATURATION_DEFAULT / 100f;
+    private float[] mDesaturatedContrastMatrix;
 
     /**
      * Display color modes defined by DisplayColorSetting in
@@ -265,6 +279,42 @@ public class DisplayTransformManager {
     }
 
     /**
+     * Sets the saturation, in percent of natural, and the contrast boost, in percent, of
+     * {@link ColorDisplayManager#COLOR_MODE_DESATURATED}. Takes effect now if {@code apply},
+     * else with the next {@link #setColorMode}.
+     */
+    public void setDesaturatedLevels(int saturation, int contrast, boolean apply) {
+        mDesaturatedSaturation = MathUtils.constrain(saturation,
+                ColorDisplayManager.DESATURATED_SATURATION_MIN,
+                ColorDisplayManager.DESATURATED_SATURATION_MAX) / 100f;
+        mDesaturatedContrastMatrix = computeContrastMatrix(MathUtils.constrain(contrast,
+                ColorDisplayManager.DESATURATED_CONTRAST_MIN,
+                ColorDisplayManager.DESATURATED_CONTRAST_MAX));
+        if (apply) {
+            applySaturation(mDesaturatedSaturation);
+            setColorMatrix(LEVEL_COLOR_MATRIX_DESATURATED_CONTRAST, mDesaturatedContrastMatrix);
+        }
+    }
+
+    /**
+     * Returns a matrix that scales every channel by up to 1.5 around the pivot, or null for no
+     * boost.
+     */
+    private static float[] computeContrastMatrix(int contrast) {
+        if (contrast == 0) {
+            return null;
+        }
+        final float gain = 1f + contrast / 200f;
+        final float offset = (1f - gain) * DESATURATED_CONTRAST_PIVOT;
+        return new float[] {
+            gain, 0, 0, 0,
+            0, gain, 0, 0,
+            0, 0, gain, 0,
+            offset, offset, offset, 1
+        };
+    }
+
+    /**
      * Sets color mode and updates night display transform values.
      */
     public boolean setColorMode(int colorMode, float[] nightDisplayMatrix, float[] rbcMatrix,
@@ -274,6 +324,9 @@ public class DisplayTransformManager {
             setDisplayColor(DISPLAY_COLOR_MANAGED, compositionColorMode);
         } else if (colorMode == ColorDisplayManager.COLOR_MODE_BOOSTED) {
             applySaturation(COLOR_SATURATION_BOOSTED);
+            setDisplayColor(DISPLAY_COLOR_MANAGED, compositionColorMode);
+        } else if (colorMode == ColorDisplayManager.COLOR_MODE_DESATURATED) {
+            applySaturation(mDesaturatedSaturation);
             setDisplayColor(DISPLAY_COLOR_MANAGED, compositionColorMode);
         } else if (colorMode == ColorDisplayManager.COLOR_MODE_SATURATED) {
             applySaturation(COLOR_SATURATION_NATURAL);
@@ -292,6 +345,9 @@ public class DisplayTransformManager {
         // of calls, updates to color mode can result in flicker.
         setColorMatrix(LEVEL_COLOR_MATRIX_NIGHT_DISPLAY, nightDisplayMatrix);
         setColorMatrix(LEVEL_COLOR_MATRIX_REDUCE_BRIGHT_COLORS, rbcMatrix);
+        setColorMatrix(LEVEL_COLOR_MATRIX_DESATURATED_CONTRAST,
+                colorMode == ColorDisplayManager.COLOR_MODE_DESATURATED
+                        ? mDesaturatedContrastMatrix : null);
 
         updateConfiguration();
 

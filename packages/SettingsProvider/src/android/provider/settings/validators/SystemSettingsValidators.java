@@ -123,13 +123,20 @@ public class SystemSettingsValidators {
                                             && setting
                                                     <= ColorDisplayManager
                                                             .VENDOR_COLOR_MODE_RANGE_MAX;
-                            return isInFrameworkRange || isInVendorRange;
+                            return isInFrameworkRange || isInVendorRange
+                                    || setting == ColorDisplayManager.COLOR_MODE_DESATURATED;
                         } catch (NumberFormatException | NullPointerException e) {
                             return false;
                         }
                     }
                 });
         VALIDATORS.put(System.DISPLAY_COLOR_MODE_VENDOR_HINT, ANY_STRING_VALIDATOR);
+        VALIDATORS.put(System.DISPLAY_DESATURATED_SATURATION, new InclusiveIntegerRangeValidator(
+                ColorDisplayManager.DESATURATED_SATURATION_MIN,
+                ColorDisplayManager.DESATURATED_SATURATION_MAX));
+        VALIDATORS.put(System.DISPLAY_DESATURATED_CONTRAST, new InclusiveIntegerRangeValidator(
+                ColorDisplayManager.DESATURATED_CONTRAST_MIN,
+                ColorDisplayManager.DESATURATED_CONTRAST_MAX));
         VALIDATORS.put(System.SCREEN_OFF_TIMEOUT, NON_NEGATIVE_INTEGER_VALIDATOR);
         VALIDATORS.put(System.SCREEN_BRIGHTNESS_MODE, BOOLEAN_VALIDATOR);
         VALIDATORS.put(

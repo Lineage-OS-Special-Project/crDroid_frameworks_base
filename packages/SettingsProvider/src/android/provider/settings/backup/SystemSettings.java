@@ -99,6 +99,8 @@ public class SystemSettings {
                 Settings.System.KEYBOARD_VIBRATION_INTENSITY,
                 Settings.System.KEYBOARD_VIBRATION_ENABLED,
                 Settings.System.HAPTIC_FEEDBACK_ENABLED,
+                Settings.System.DISPLAY_DESATURATED_SATURATION,
+                Settings.System.DISPLAY_DESATURATED_CONTRAST,
                 Settings.System.DISPLAY_COLOR_MODE_VENDOR_HINT, // must precede DISPLAY_COLOR_MODE
                 Settings.System.DISPLAY_COLOR_MODE,
                 Settings.System.ALARM_ALERT,
