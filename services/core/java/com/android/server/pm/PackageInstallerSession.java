@@ -4629,6 +4629,11 @@ public class PackageInstallerSession extends IPackageInstallerSession.Stub {
                 mPackageName = apk.getPackageName();
                 mVersionCode = apk.getLongVersionCode();
             }
+            // Refuse before the user is asked to confirm the install.
+            if (InstallPackageHelper.isBlockedOemAutoInstallConfig(mPackageName)) {
+                throw new PackageManagerException(INSTALL_FAILED_ABORTED,
+                        "Manufacturer auto-installs are blocked on this build");
+            }
             if (mSigningDetails == SigningDetails.UNKNOWN) {
                 mSigningDetails = apk.getSigningDetails();
             }
@@ -6406,6 +6411,13 @@ public class PackageInstallerSession extends IPackageInstallerSession.Stub {
     public void requestUserPreapproval(@NonNull PreapprovalDetails details,
             @NonNull IntentSender statusReceiver) {
         validatePreapprovalRequest(details, statusReceiver);
+
+        if (InstallPackageHelper.isBlockedOemAutoInstallConfig(details.getPackageName())) {
+            sendUpdateToRemoteStatusReceiver(INSTALL_FAILED_ABORTED,
+                    "Manufacturer auto-installs are blocked on this build", /* extras= */null,
+                    /* preapproval= */true);
+            return;
+        }
 
         if (!mPm.isPreapprovalRequestAvailable()) {
             sendUpdateToRemoteStatusReceiver(INSTALL_FAILED_PRE_APPROVAL_NOT_AVAILABLE,

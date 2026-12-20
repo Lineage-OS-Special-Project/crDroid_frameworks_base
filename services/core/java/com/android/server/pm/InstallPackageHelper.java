@@ -1614,7 +1614,7 @@ final class InstallPackageHelper {
      * {@code android.autoinstalls.config.<maker>.<device>}. Refuse it when the build asks to,
      * except Google's own list.
      */
-    private static boolean isBlockedOemAutoInstallConfig(String pkgName) {
+    static boolean isBlockedOemAutoInstallConfig(String pkgName) {
         if (pkgName == null || !pkgName.startsWith(OEM_AUTOINSTALL_CONFIG_PREFIX)
                 || !SystemProperties.getBoolean("ro.losp.block_oem_autoinstalls", false)) {
             return false;
