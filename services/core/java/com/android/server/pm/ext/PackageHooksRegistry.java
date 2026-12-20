@@ -1,5 +1,6 @@
 package com.android.server.pm.ext;
 
+import android.app.compat.gms.GmsCompat;
 import android.ext.PackageId;
 
 import com.android.internal.pm.pkg.parsing.PackageParsingHooks;
@@ -13,7 +14,8 @@ public class PackageHooksRegistry {
         }
 
         return switch (pkgName) {
-            case PackageId.GSF_NAME -> new GsfParsingHooks();
+            case PackageId.GSF_NAME -> GmsCompat.isSupported()
+                    ? new GsfParsingHooks() : PackageParsingHooks.DEFAULT;
             case PackageId.EUICC_SUPPORT_PIXEL_NAME -> new EuiccSupportPixelHooks.ParsingHooks();
             case PackageId.G_EUICC_LPA_NAME -> new EuiccGoogleHooks.ParsingHooks();
             case PackageId.PIXEL_CAMERA_SERVICES_NAME -> new PixelCameraServicesHooks.ParsingHooks();

@@ -2,6 +2,7 @@ package com.android.server.pm;
 
 import android.annotation.Nullable;
 import android.app.PropertyInvalidatedCache;
+import android.app.compat.gms.GmsCompat;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -116,11 +117,13 @@ class GosPackageStatePermissions {
                 // in some cases PermissionController handles user profile from profile parent user
                 .crossUserPermission(ALLOW_CROSS_USER_PROFILE_READS)
                 .apply(ksp.permissionController, computer);
-        builder()
-                .readFlags(playIntegrityFlags)
-                .readWriteFlag(SUPPRESS_PLAY_INTEGRITY_API_NOTIF)
-                .readWriteFields(FIELD_PACKAGE_FLAGS)
-                .apply(GmsCompatApp.PKG_NAME, computer);
+        if (GmsCompat.isSupported()) {
+            builder()
+                    .readFlags(playIntegrityFlags)
+                    .readWriteFlag(SUPPRESS_PLAY_INTEGRITY_API_NOTIF)
+                    .readWriteFields(FIELD_PACKAGE_FLAGS)
+                    .apply(GmsCompatApp.PKG_NAME, computer);
+        }
 
         @GosPackageStateFlag.Enum int[] settingsReadWriteFlags = {
                 ALLOW_ACCESS_TO_OBB_DIRECTORY,

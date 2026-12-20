@@ -47,6 +47,11 @@ public final class GmsCompat {
     private static final String TAG = "GmsCompat/Core";
 
     private static boolean isGmsCompatEnabled;
+    // Builds that ship GMS as privileged system apps set this to false: GmsCompat
+    // must not touch them, their GSF or their clients.
+    private static final boolean SUPPORTED =
+            SystemProperties.getBoolean("ro.losp.gmscompat", true);
+
     private static int curPackageId;
     private static boolean isGmsCore;
 
@@ -61,6 +66,11 @@ public final class GmsCompat {
     }
 
     /** @hide */
+    /** @hide */
+    public static boolean isSupported() {
+        return SUPPORTED;
+    }
+
     public static boolean isDevBuild() {
         return !Build.IS_USER;
     }
@@ -108,6 +118,10 @@ public final class GmsCompat {
      * @hide
      */
     public static void maybeEnable(Context appCtx) {
+        if (!SUPPORTED) {
+            return;
+        }
+
         if (!Process.isApplicationUid(Process.myUid())) {
             // note that isApplicationUid() returns false for processes of services that have
             // 'android:isolatedProcess="true"' directive in AndroidManifest, which is fine,
@@ -149,6 +163,10 @@ public final class GmsCompat {
 
     /** @hide */
     public static boolean isEnabledFor(int packageId, boolean isPrivileged) {
+        if (!SUPPORTED) {
+            return false;
+        }
+
         if (isPrivileged) {
             // don't enable GmsCompat for privileged GMS
             return false;
@@ -171,6 +189,10 @@ public final class GmsCompat {
 
     /** @hide */
     public static boolean canBeEnabledFor(String pkgName) {
+        if (!SUPPORTED) {
+            return false;
+        }
+
         if (isDevBuild()) {
             if (maybeGetTestPackageId(pkgName) != PackageId.UNKNOWN) {
                 return true;
