@@ -95,6 +95,10 @@ public class StorageScopesAppHooks {
 
     // Instrumentation#execStartActivity(Context, IBinder, IBinder, Activity, Intent, int, Bundle)
     public static void maybeModifyActivityIntent(Context ctx, Intent i) {
+        if (!isEnabled) {
+            // the *_PROMPT activities belong to the Storage Scopes UI, which this build doesn't have
+            return;
+        }
         String action = i.getAction();
         if (action == null) {
             return;
