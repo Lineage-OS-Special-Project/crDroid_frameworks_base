@@ -252,4 +252,13 @@ final class PackageManagerNative extends IPackageManagerNative.Stub {
         return mPm.mInstallerService.getStagingManager().getStagedApexInfos().toArray(
                 new StagedApexInfo[0]);
     }
+
+    @Override
+    public void onDeniedSpecialRuntimePermissionOp(String permissionName, int uid,
+            String packageName) {
+        if (Binder.getCallingUid() != android.os.Process.SYSTEM_UID) {
+            throw new SecurityException();
+        }
+        // only OTHER_SENSORS denials reach this, and that permission is not part of this build
+    }
 }
