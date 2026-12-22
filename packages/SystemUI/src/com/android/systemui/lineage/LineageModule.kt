@@ -18,7 +18,7 @@ package com.android.systemui.lineage
 
 import com.android.systemui.CoreStartable
 import com.android.systemui.accessories.AccessoryPopupStartable
-import com.android.systemui.crdroid.doze.DozeServiceBinder
+import com.android.systemui.losp.doze.DozeServiceBinder
 import com.android.systemui.qs.QsEventLogger
 import com.android.systemui.qs.pipeline.shared.TileSpec
 import com.android.systemui.qs.shared.model.TileCategory
